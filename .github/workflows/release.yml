@@ -1,0 +1,41 @@
+name: Build and publish Windows release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: contains(github.event.head_commit.message, '[release]')
+    runs-on: windows-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt PyInstaller==6.22.3
+
+      - name: Build installable package
+        shell: powershell
+        run: .\packaging\build_release.ps1
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: powershell
+        run: |
+          gh release create v0.1.0 `
+            .\dist\release\HyprQuickPaper-Windows-x64.zip `
+            --title "HyprQuickPaper v0.1.0" `
+            --notes-file .\packaging\RELEASE_NOTES.md `
+            --target $env:GITHUB_SHA

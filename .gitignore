@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Per-user settings can contain local paths and preferences
+config/config.json
+
+# Native build output and generated machine-specific files
+native/build/
+build/
+dist/
+
+# Local environments and logs
+.venv/
+venv/
+*.log
